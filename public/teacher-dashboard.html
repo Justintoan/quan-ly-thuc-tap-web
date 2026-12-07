@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Giảng Viên - Quản Lý & Đánh Giá Thực Tập</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+<body class="bg-light pb-5">
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-secondary shadow-sm mb-4">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-white" href="/index.html">Internship Portal - Ban Giảng Viên</a>
+            <div class="d-flex align-items-center">
+                <span id="txtTeacherInfo" class="text-white me-3 fw-semibold"></span>
+                <button id="btnLogout" class="btn btn-outline-light btn-sm">Đăng Xuất</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Banner thông tin giảng viên -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1" id="teacherNameDisplay">Họ và Tên Giảng Viên</h4>
+                    <p class="text-muted mb-0">Vai trò: <span class="badge bg-danger">Giảng viên / Quản trị viên</span> | Giám sát & Đánh giá kết quả thực tập</p>
+                </div>
+                <a href="/jobs.html" class="btn btn-outline-secondary btn-sm">Xem Cổng Việc Làm</a>
+            </div>
+        </div>
+
+        <!-- Thống kê nhanh số liệu -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm bg-primary text-white p-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-0">Tổng Tin Tuyển Dụng</h6>
+                            <h3 class="fw-bold mb-0" id="statJobs">0</h3>
+                        </div>
+                        <i class="bi bi-briefcase fs-1 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm bg-success text-white p-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-0">Lượt Hồ Sơ Ứng Tuyển</h6>
+                            <h3 class="fw-bold mb-0" id="statApps">0</h3>
+                        </div>
+                        <i class="bi bi-file-earmark-person fs-1 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm bg-warning text-dark p-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-0">Báo Cáo Đã Nhận</h6>
+                            <h3 class="fw-bold mb-0" id="statReports">0</h3>
+                        </div>
+                        <i class="bi bi-journal-check fs-1 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bảng danh sách Báo cáo của Sinh viên & Bộ lọc tìm kiếm nâng cao -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-bottom py-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-bold text-primary"><i class="bi bi-clipboard2-check me-1"></i> Quản Lý & Lọc Báo Cáo Thực Tập</span>
+                    <button class="btn btn-sm btn-outline-primary fw-bold" onclick="loadAllReports()">Làm mới</button>
+                </div>
+                
+                <!-- Thanh tìm kiếm nâng cao đa tiêu chí bằng văn bản -->
+                <div class="row g-2 mt-1">
+                    <div class="col-md-4">
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text bg-light"><i class="bi bi-person text-muted"></i></span>
+                            <input type="text" id="reportKeywordInput" class="form-control" placeholder="Gõ MSSV hoặc tên sinh viên..." onkeypress="handleReportKeyPress(event)">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text bg-light"><i class="bi bi-calendar-week text-muted"></i></span>
+                            <input type="text" id="reportWeekInput" class="form-control" placeholder="Gõ tuần (Tuần 1, Tuần 2...)" onkeypress="handleReportKeyPress(event)">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text bg-light"><i class="bi bi-check2-circle text-muted"></i></span>
+                            <input type="text" id="reportGradeStatusInput" class="form-control" placeholder="Trạng thái (Đã chấm / Chưa chấm)" onkeypress="handleReportKeyPress(event)">
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <button class="btn btn-primary btn-sm w-100 fw-bold" onclick="filterReports()">
+                            <i class="bi bi-search me-1"></i> Tìm Kiếm
+                        </button>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top">
+                    <small class="text-muted" id="reportSearchCount">Đang tải báo cáo...</small>
+                    <button class="btn btn-link btn-sm text-decoration-none p-0 text-secondary" onclick="resetReportFilters()">
+                        <i class="bi bi-arrow-counterclockwise"></i> Đặt lại từ khóa
+                    </button>
+                </div>
+            </div>
+            
+            <div class="card-body p-0">
+                <div class="table-responsive" style="max-height: 480px; overflow-y: auto;">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>MSSV</th>
+                                <th>Sinh viên</th>
+                                <th>Đợt / Tuần</th>
+                                <th>Link tài liệu</th>
+                                <th>Tóm tắt công việc</th>
+                                <th>Ngày nộp</th>
+                                <th>Điểm số</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportsTableBody">
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-3">Đang tải danh sách báo cáo...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Script xử lý logic Giảng viên -->
+    <script>
+        // 1. Kiểm tra quyền truy cập (Chỉ cho phép role 'admin')
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        if (!currentUser || currentUser.role !== 'admin') {
+            alert('Bạn cần đăng nhập bằng tài khoản Giảng viên / Ban Quản trị để truy cập trang này!');
+            window.location.href = '/login.html';
+        }
+
+        // Hiển thị thông tin giảng viên
+        const teacherName = currentUser.username || currentUser.fullName || "Quản trị viên";
+        document.getElementById('txtTeacherInfo').textContent = `Thầy/Cô: ${teacherName}`;
+        document.getElementById('teacherNameDisplay').textContent = teacherName;
+
+        // Xử lý Đăng xuất
+        document.getElementById('btnLogout').addEventListener('click', () => {
+            localStorage.removeItem('currentUser');
+            window.location.href = '/login.html';
+        });
+
+        // 2. Tải thống kê số liệu tổng quan
+        async function loadStats() {
+            try {
+                // Thống kê tin tuyển dụng
+                const resJobs = await fetch('/api/jobs');
+                const dataJobs = await resJobs.json();
+                document.getElementById('statJobs').textContent = (dataJobs.data || []).length;
+
+                // Thống kê số lượng báo cáo
+                const resReports = await fetch('/api/reports/all');
+                const dataReports = await resReports.json();
+                document.getElementById('statReports').textContent = (dataReports.data || []).length;
+
+                // Thống kê hồ sơ ứng tuyển
+                document.getElementById('statApps').textContent = "---";
+            } catch (err) {
+                console.error("Lỗi khi tải thống kê:", err);
+            }
+        }
+
+        let globalReportsList = []; // Mảng lưu trữ danh sách báo cáo phục vụ lọc tìm kiếm
+
+        // 3. Tải danh sách toàn bộ báo cáo của sinh viên từ MongoDB
+        async function loadAllReports() {
+            try {
+                const res = await fetch('/api/reports/all');
+                const result = await res.json();
+                globalReportsList = result.data || [];
+                filterReports(); // Tải xong tự động thực hiện lọc hiển thị ban đầu
+            } catch (err) {
+                console.error("Lỗi khi nạp báo cáo:", err);
+                document.getElementById('reportSearchCount').textContent = "Lỗi khi nạp dữ liệu báo cáo.";
+            }
+        }
+
+        // Thuật toán tìm kiếm báo cáo nâng cao đa tiêu chí bằng văn bản
+        function filterReports() {
+            const keyword = document.getElementById('reportKeywordInput').value.toLowerCase().trim();
+            const weekKey = document.getElementById('reportWeekInput').value.toLowerCase().trim();
+            const statusKey = document.getElementById('reportGradeStatusInput').value.toLowerCase().trim();
+
+            const filtered = globalReportsList.filter(r => {
+                const code = (r.studentCode || '').toLowerCase();
+                const name = (r.studentName || '').toLowerCase();
+                const week = (r.week || '').toLowerCase();
+                const hasGrade = r.score !== null && r.score !== undefined;
+
+                const matchesKeyword = keyword === '' || code.includes(keyword) || name.includes(keyword);
+                const matchesWeek = weekKey === '' || week.includes(weekKey);
+                
+                let matchesStatus = true;
+                if (statusKey !== '') {
+                    if (statusKey.includes('đã') || statusKey.includes('cham') || statusKey.includes('chấm')) {
+                        matchesStatus = hasGrade;
+                    } else if (statusKey.includes('chưa') || statusKey.includes('chua')) {
+                        matchesStatus = !hasGrade;
+                    }
+                }
+
+                return matchesKeyword && matchesWeek && matchesStatus;
+            });
+
+            document.getElementById('reportSearchCount').textContent = `Tìm thấy ${filtered.length} / ${globalReportsList.length} báo cáo phù hợp`;
+            renderReports(filtered);
+        }
+
+        // Xử lý sự kiện nhấn phím Enter
+        function handleReportKeyPress(event) {
+            if (event.key === 'Enter') {
+                filterReports();
+            }
+        }
+
+        // Đặt lại từ khóa lọc
+        function resetReportFilters() {
+            document.getElementById('reportKeywordInput').value = '';
+            document.getElementById('reportWeekInput').value = '';
+            document.getElementById('reportGradeStatusInput').value = '';
+            filterReports();
+        }
+
+        // Hàm render hiển thị danh sách báo cáo ra bảng dữ liệu
+        function renderReports(reportsToRender) {
+            const tbody = document.getElementById('reportsTableBody');
+
+            if (reportsToRender.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-3">Không tìm thấy báo cáo phù hợp với từ khóa đã gõ.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = '';
+            reportsToRender.forEach(r => {
+                const reportId = String(r._id || r.id);
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="fw-bold">${r.studentCode}</td>
+                        <td>${r.studentName}</td>
+                        <td><span class="badge bg-secondary">${r.week}</span></td>
+                        <td>
+                            <a href="${r.link}" target="_blank" class="btn btn-sm btn-link text-decoration-none">
+                                <i class="bi bi-box-arrow-up-right"></i> Mở file
+                            </a>
+                        </td>
+                        <td style="white-space: pre-line; min-width: 280px; text-align: left;">
+                             <small class="text-muted">${r.summary || 'Không có mô tả'}</small>
+                        </td>
+                        <td><small>${r.submittedAt}</small></td>
+                        <td>
+                            <input type="number" class="form-control form-control-sm" style="width: 75px;" 
+                                   id="score-${reportId}" value="${r.score !== null ? r.score : ''}" min="0" max="10" placeholder="0-10">
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-success" onclick="gradeReport('${reportId}')">Lưu Điểm</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        // 4. Lưu điểm và đánh giá báo cáo vào MongoDB
+        async function gradeReport(reportId) {
+            const scoreInput = document.getElementById(`score-${reportId}`);
+            if (!scoreInput) return;
+
+            const scoreVal = scoreInput.value.trim();
+            if (scoreVal === '' || isNaN(scoreVal) || Number(scoreVal) < 0 || Number(scoreVal) > 10) {
+                alert('Vui lòng nhập thang điểm hợp lệ từ 0 đến 10!');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/reports/grade', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ reportId: String(reportId), score: Number(scoreVal) })
+                });
+
+                const result = await res.json();
+                if (result.success) {
+                    alert('Đã cập nhật điểm số thành công vào hệ thống!');
+                    loadAllReports();
+                } else {
+                    alert(result.message || 'Lỗi khi lưu điểm!');
+                }
+            } catch (err) {
+                console.error("Lỗi cập nhật điểm:", err);
+                alert("Không thể kết nối máy chủ!");
+            }
+        }
+
+        // Khởi chạy nạp dữ liệu khi vào trang
+        loadStats();
+        loadAllReports();
+    </script>
+</body>
+</html>

@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Doanh Nghiệp - Quản Lý Tuyển Dụng</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+<body class="bg-light pb-5">
+
+    <!-- Thanh Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm mb-4">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-warning" href="/jobs.html">Internship Portal</a>
+            <div class="d-flex align-items-center">
+                <span id="txtCompanyInfo" class="text-white me-3 fw-semibold"></span>
+                <button id="btnLogout" class="btn btn-outline-danger btn-sm">Đăng Xuất</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Banner thông tin Doanh nghiệp -->
+        <div class="card border-0 shadow-sm mb-4 bg-white">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1" id="companyNameDisplay">Tên Doanh Nghiệp</h4>
+                    <p class="text-muted mb-0">Vai trò: <span class="badge bg-primary">Đối tác Doanh Nghiệp</span> | Kênh quản lý tuyển dụng thực tập sinh</p>
+                </div>
+                <a href="/jobs.html" class="btn btn-outline-secondary btn-sm">Xem Trang Chủ Việc Làm</a>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Cột trái: Form đăng bài tuyển dụng mới -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-primary text-white fw-bold py-3">
+                        <i class="bi bi-plus-circle me-1"></i> Đăng Tin Tuyển Dụng Mới
+                    </div>
+                    <div class="card-body">
+                        <form id="formPostJob">
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Vị trí thực tập</label>
+                                <input type="text" id="jobTitle" class="form-control" placeholder="VD: Backend Node.js Intern" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Địa điểm làm việc</label>
+                                <input type="text" id="jobLocation" class="form-control" placeholder="VD: Quận 1, TP. Hồ Chí Minh" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Số lượng chỉ tiêu</label>
+                                <input type="number" id="jobSlots" class="form-control" value="2" min="1" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Mô tả công việc</label>
+                                <textarea id="jobDesc" rows="3" class="form-control" placeholder="Mô tả các đầu việc, nhiệm vụ hàng ngày..."></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Yêu cầu ứng viên</label>
+                                <textarea id="jobReq" rows="3" class="form-control" placeholder="Kỹ năng chuyên môn, thái độ, ngôn ngữ yêu cầu..."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 fw-semibold">Đăng Bài Tuyển Dụng</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cột phải: Danh sách tin đã đăng & Danh sách ứng viên -->
+            <div class="col-lg-8">
+                <!-- 1. Danh sách hồ sơ sinh viên ứng tuyển & Bộ lọc tìm kiếm nâng cao -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-success text-white fw-bold py-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span><i class="bi bi-people-fill me-1"></i> Quản Lý & Lọc Hồ Sơ Ứng Tuyển</span>
+                            <button class="btn btn-light btn-sm fw-bold" onclick="loadCompanyApplications()">Làm mới</button>
+                        </div>
+                        
+                        <!-- Thanh tìm kiếm hồ sơ ứng viên nâng cao bằng văn bản -->
+                        <div class="row g-2 mt-1">
+                            <div class="col-md-4">
+                                <input type="text" id="appKeywordInput" class="form-control form-control-sm" placeholder="Gõ MSSV hoặc tên sinh viên..." onkeypress="handleAppKeyPress(event)">
+                            </div>
+                            <div class="col-md-3">
+                                <input type="text" id="appJobTitleInput" class="form-control form-control-sm" placeholder="Gõ vị trí ứng tuyển..." onkeypress="handleAppKeyPress(event)">
+                            </div>
+                            <div class="col-md-3">
+                                <input type="text" id="appStatusInput" class="form-control form-control-sm" placeholder="Trạng thái (Chờ duyệt/Đã duyệt...)" onkeypress="handleAppKeyPress(event)">
+                            </div>
+                            <div class="col-md-2">
+                                <button class="btn btn-light btn-sm w-100 fw-bold text-success" onclick="filterCompanyApplications()">
+                                    <i class="bi bi-search me-1"></i> Tìm
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top border-white-50">
+                            <small class="text-white-50" id="appSearchCount">Đang tải hồ sơ...</small>
+                            <button class="btn btn-link btn-sm text-white text-decoration-none p-0" onclick="resetAppFilters()">
+                                <i class="bi bi-arrow-counterclockwise"></i> Xóa từ khóa
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>MSSV</th>
+                                        <th>Họ tên</th>
+                                        <th>Vị trí</th>
+                                        <th>CV Đính Kèm</th>
+                                        <th>Trạng thái</th>
+                                        <th>Hành động</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="applicantTableBody">
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted py-3">Đang tải danh sách hồ sơ...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Danh sách tin tuyển dụng công ty đã đăng -->
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-secondary text-white fw-bold py-3">
+                        <i class="bi bi-briefcase me-1"></i> Tin Tuyển Dụng Của Công Ty
+                    </div>
+                    <div class="card-body" style="max-height: 420px; overflow-y: auto;">
+                        <div id="companyJobList" class="row g-3">
+                            <!-- Nạp danh sách tin qua JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Popup xem chi tiết công việc của Doanh nghiệp -->
+    <div class="modal fade" id="companyJobDetailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title fw-bold" id="modalJobTitle">Chi tiết vị trí tuyển dụng</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-2">
+                        <strong>Địa điểm làm việc:</strong> <span id="modalLocation"></span>
+                    </div>
+                    <div class="mb-2">
+                        <strong>Chỉ tiêu tuyển dụng:</strong> <span id="modalSlots" class="badge bg-secondary"></span>
+                    </div>
+                    <hr>
+                    <div class="mb-2">
+                        <strong>Mô tả công việc:</strong>
+                        <p id="modalDescription" class="text-muted mt-1 small" style="white-space: pre-line;"></p>
+                    </div>
+                    <div class="mb-2">
+                        <strong>Yêu cầu ứng viên:</strong>
+                        <p id="modalRequirements" class="text-muted mt-1 small" style="white-space: pre-line;"></p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 Bundle JS để kích hoạt Modal Popup -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Script xử lý logic Dashboard Doanh Nghiệp -->
+    <script>
+        let companyJobsList = [];
+        let companyAppsList = [];
+
+        // 1. Kiểm tra quyền truy cập (Chỉ dành cho role 'company')
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        if (!currentUser || currentUser.role !== 'company') {
+            alert('Bạn cần đăng nhập bằng tài khoản Doanh nghiệp để vào trang này!');
+            window.location.href = '/login.html';
+        }
+
+        const currentCompanyName = currentUser.username || currentUser.fullName || "Doanh nghiệp";
+
+        document.getElementById('txtCompanyInfo').textContent = `Doanh nghiệp: ${currentCompanyName}`;
+        document.getElementById('companyNameDisplay').textContent = currentCompanyName;
+
+        document.getElementById('btnLogout').addEventListener('click', () => {
+            localStorage.removeItem('currentUser');
+            window.location.href = '/login.html';
+        });
+
+        // 2. Tải danh sách tin tuyển dụng thuộc doanh nghiệp này
+        async function loadCompanyJobs() {
+            try {
+                const res = await fetch('/api/jobs');
+                const result = await res.json();
+                const container = document.getElementById('companyJobList');
+                container.innerHTML = '';
+
+                companyJobsList = (result.data || []).filter(j => 
+                    j.company && j.company.toLowerCase().trim() === currentCompanyName.toLowerCase().trim()
+                );
+
+                if (companyJobsList.length === 0) {
+                    container.innerHTML = '<div class="col-12"><p class="text-muted text-center my-3">Công ty chưa đăng tin tuyển dụng nào.</p></div>';
+                    return;
+                }
+
+                companyJobsList.forEach(job => {
+                    const jobId = String(job._id || job.id);
+                    container.innerHTML += `
+                        <div class="col-md-6">
+                            <div class="card border p-3 shadow-sm h-100">
+                                <h6 class="text-primary fw-bold mb-1" style="cursor: pointer;" onclick="viewJobDetail('${jobId}')" title="Nhấp để xem chi tiết bài đăng">
+                                    <i class="bi bi-info-circle me-1"></i>${job.title}
+                                </h6>
+                                <p class="mb-1 text-muted small"><i class="bi bi-geo-alt"></i> ${job.location || 'Toàn quốc'}</p>
+                                <p class="mb-2 text-muted small"><i class="bi bi-person-check"></i> Chỉ tiêu: <strong>${job.slots || 1}</strong></p>
+                                <span class="badge bg-success-subtle text-success border border-success-subtle w-auto">Đang nhận hồ sơ</span>
+                            </div>
+                        </div>
+                    `;
+                });
+            } catch (err) {
+                console.error("Lỗi khi tải bài đăng:", err);
+            }
+        }
+
+        // 3. Xem chi tiết tin tuyển dụng
+        function viewJobDetail(jobId) {
+            const job = companyJobsList.find(j => String(j._id || j.id) === String(jobId));
+            if (!job) {
+                alert("Không tìm thấy thông tin chi tiết bài đăng!");
+                return;
+            }
+
+            document.getElementById('modalJobTitle').textContent = job.title || 'Vị trí thực tập';
+            document.getElementById('modalLocation').textContent = job.location || 'Toàn quốc';
+            document.getElementById('modalSlots').textContent = `${job.slots || 1} bạn`;
+
+            document.getElementById('modalDescription').textContent = (job.description && job.description.trim() !== "") 
+                ? job.description 
+                : "Chưa cập nhật mô tả công việc cụ thể.";
+
+            document.getElementById('modalRequirements').textContent = (job.requirements && job.requirements.trim() !== "") 
+                ? job.requirements 
+                : "Chưa cập nhật yêu cầu cụ thể.";
+
+            new bootstrap.Modal(document.getElementById('companyJobDetailModal')).show();
+        }
+
+        // 4. Tải danh sách ứng viên nộp hồ sơ vào công ty này
+        async function loadCompanyApplications() {
+            try {
+                const res = await fetch(`/api/company-applications?company=${encodeURIComponent(currentCompanyName)}`);
+                const result = await res.json();
+                companyAppsList = result.data || [];
+                filterCompanyApplications();
+            } catch (err) {
+                console.error("Lỗi khi tải hồ sơ ứng viên:", err);
+                document.getElementById('appSearchCount').textContent = "Lỗi khi nạp dữ liệu hồ sơ.";
+            }
+        }
+
+        function filterCompanyApplications() {
+            const keyword = document.getElementById('appKeywordInput').value.toLowerCase().trim();
+            const jobTitleKey = document.getElementById('appJobTitleInput').value.toLowerCase().trim();
+            const statusKey = document.getElementById('appStatusInput').value.toLowerCase().trim();
+
+            const filtered = companyAppsList.filter(app => {
+                const code = (app.studentCode || '').toLowerCase();
+                const name = (app.studentName || '').toLowerCase();
+                const jobTitle = (app.jobTitle || '').toLowerCase();
+                const status = (app.status || 'Chờ duyệt').toLowerCase();
+
+                const matchesKeyword = keyword === '' || code.includes(keyword) || name.includes(keyword);
+                const matchesJobTitle = jobTitleKey === '' || jobTitle.includes(jobTitleKey);
+                const matchesStatus = statusKey === '' || status.includes(statusKey);
+
+                return matchesKeyword && matchesJobTitle && matchesStatus;
+            });
+
+            document.getElementById('appSearchCount').textContent = `Tìm thấy ${filtered.length} / ${companyAppsList.length} hồ sơ phù hợp`;
+            renderCompanyApplications(filtered);
+        }
+
+        function handleAppKeyPress(event) {
+            if (event.key === 'Enter') {
+                filterCompanyApplications();
+            }
+        }
+
+        function resetAppFilters() {
+            document.getElementById('appKeywordInput').value = '';
+            document.getElementById('appJobTitleInput').value = '';
+            document.getElementById('appStatusInput').value = '';
+            filterCompanyApplications();
+        }
+
+        // Hiển thị danh sách ứng viên ra bảng (Bổ sung nút Xem CV PDF)
+        function renderCompanyApplications(appsToRender) {
+            const tbody = document.getElementById('applicantTableBody');
+            if (appsToRender.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-3">Không tìm thấy hồ sơ ứng viên phù hợp với từ khóa đã gõ.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = '';
+            appsToRender.forEach(app => {
+                let badgeClass = 'bg-warning text-dark';
+                if (app.status === 'Đã duyệt' || app.status === 'Chấp nhận') badgeClass = 'bg-success';
+                if (app.status === 'Từ chối') badgeClass = 'bg-danger';
+
+                const appId = app._id || app.id;
+                const cvButtonHtml = app.cvUrl
+                    ? `<a href="${app.cvUrl}" target="_blank" class="btn btn-sm btn-outline-info fw-semibold">
+                           <i class="bi bi-file-earmark-pdf me-1"></i>Xem CV (PDF)
+                       </a>`
+                    : `<span class="text-muted small">Không có CV</span>`;
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="fw-bold">${app.studentCode}</td>
+                        <td>${app.studentName}</td>
+                        <td>${app.jobTitle || 'Thực tập sinh'}</td>
+                        <td>${cvButtonHtml}</td>
+                        <td><span class="badge ${badgeClass}">${app.status || 'Chờ duyệt'}</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-success me-1" onclick="updateStatus('${appId}', 'Đã duyệt')">Duyệt</button>
+                            <button class="btn btn-sm btn-outline-danger" onclick="updateStatus('${appId}', 'Từ chối')">Từ chối</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        // 5. Xử lý form Doanh nghiệp đăng tin mới
+        document.getElementById('formPostJob').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const jobData = {
+                company: currentCompanyName,
+                title: document.getElementById('jobTitle').value.trim(),
+                location: document.getElementById('jobLocation').value.trim(),
+                slots: document.getElementById('jobSlots').value,
+                description: document.getElementById('jobDesc').value.trim(),
+                requirements: document.getElementById('jobReq').value.trim()     
+            };
+
+            try {
+                const res = await fetch('/api/jobs', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(jobData)
+                });
+
+                const result = await res.json();
+                if (result.success) {
+                    alert('Đăng bài tuyển dụng thành công!');
+                    document.getElementById('formPostJob').reset();
+                    loadCompanyJobs();
+                } else {
+                    alert(result.message || 'Lỗi khi đăng tin!');
+                }
+            } catch (err) {
+                console.error("Lỗi gửi dữ liệu đăng tin:", err);
+                alert("Không thể kết nối đến máy chủ!");
+            }
+        });
+
+        // 6. Cập nhật trạng thái duyệt/từ chối ứng viên
+        async function updateStatus(applicationId, newStatus) {
+            if (!confirm(`Bạn có chắc muốn chuyển trạng thái hồ sơ thành "${newStatus}"?`)) return;
+
+            try {
+                const res = await fetch('/api/applications/status', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ applicationId: String(applicationId), status: newStatus })
+                });
+
+                const result = await res.json();
+                if (result.success) {
+                    alert(`Đã cập nhật trạng thái: ${newStatus}`);
+                    loadCompanyApplications();
+                } else {
+                    alert(result.message || 'Lỗi cập nhật trạng thái!');
+                }
+            } catch (err) {
+                console.error("Lỗi cập nhật trạng thái:", err);
+                alert("Không thể kết nối máy chủ!");
+            }
+        }
+
+        // Khởi chạy khi load trang
+        loadCompanyJobs();
+        loadCompanyApplications();
+    </script>
+</body>
+</html>

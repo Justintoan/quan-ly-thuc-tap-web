@@ -1,0 +1,38 @@
+[{
+  "_id": {
+    "$oid": "6abcd307bf3c0e18044628a3"
+  },
+  "studentCode": "2414801030099",
+  "studentName": "Lê Thị Ngọc Ánh",
+  "week": "Tuần 1",
+  "link": "https://docs.google.com/document/d/1JfJn1dsKDdw5SQ1vQuGgbvuZP11-F1AMKnKc6cCKvN8/edit?tab=t.0",
+  "summary": "- Tiếp nhận dự án và làm quen quy trình làm việc tại VNG Corporation.\n- Cài đặt môi trường phát triển Golang, Docker và kết nối cơ sở dữ liệu.\n- Nghiên cứu tài liệu kiến trúc hệ thống backend xử lý luồng giao dịch.\n- Kế hoạch tuần tới: Hoàn thành viết các API đầu tiên theo tài liệu giao việc.",
+  "score": "9",
+  "submittedAt": "16:14:47 30/9/2026",
+  "createdAt": {
+    "$date": "2026-09-30T09:14:47.951Z"
+  },
+  "updatedAt": {
+    "$date": "2026-09-30T09:15:01.384Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6b0d2a9f38f216d435e85970"
+  },
+  "studentCode": "2474801030066",
+  "studentName": "Huỳnh Đình Toàn",
+  "week": "Tuần 2",
+  "link": "https://docs.google.com/document/d/1tbzitKNomA-UC3a7_-801b0fS8oVZHcIeofey8eoc4s/edit?tab=t.0",
+  "summary": "_ Thiết kế Database Schema trên MongoDB/Mongoose.\n_ Xây dựng các API cốt lõi (register, login, jobs, apply, reports).\n_ Kiểm thử qua Postman.",
+  "score": "10",
+  "submittedAt": "14:49:51 30/11/2026",
+  "createdAt": {
+    "$date": "2026-11-30T07:49:51.689Z"
+  },
+  "updatedAt": {
+    "$date": "2026-11-30T07:50:49.499Z"
+  },
+  "__v": 0
+}]

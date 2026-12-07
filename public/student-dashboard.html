@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Sinh Viên - Quản Lý Thực Tập</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+<body class="bg-light pb-5">
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm mb-4">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/index.html">Internship Portal</a>
+            <div class="d-flex align-items-center">
+                <span id="txtStudentInfo" class="text-white me-3 fw-semibold"></span>
+                <button id="btnLogout" class="btn btn-outline-light btn-sm">Đăng Xuất</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Thông tin tổng quan sinh viên -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <h4 class="fw-bold text-primary mb-1" id="studentNameDisplay">Họ và Tên</h4>
+                    <p class="text-muted mb-0">MSSV: <strong id="studentCodeDisplay">---</strong> | Vai trò: <strong>Sinh viên thực tập</strong></p>
+                </div>
+                <a href="/jobs.html" class="btn btn-outline-primary btn-sm">Xem Trang Chủ Việc Làm</a>
+            </div>
+        </div>
+
+        <!-- KHU VỰC THÔNG BÁO MỚI CHO SINH VIÊN -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white fw-bold text-dark py-3 d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-bell-fill text-warning me-2"></i>Thông Báo & Kết Quả Mới Nhất</span>
+                <button class="btn btn-sm btn-outline-secondary" onclick="loadNotifications()">Làm mới</button>
+            </div>
+            <div class="card-body" style="max-height: 180px; overflow-y: auto;">
+                <div id="notificationList">
+                    <p class="text-muted small mb-0">Đang kiểm tra thông báo...</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Cột trái: Nộp báo cáo thực tập định kỳ -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-white fw-bold text-primary py-3">
+                        <i class="bi bi-file-earmark-arrow-up"></i> Nộp Báo Cáo Thực Tập
+                    </div>
+                    <div class="card-body">
+                        <form id="formSubmitReport">
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Tuần báo cáo</label>
+                                <select id="reportWeek" class="form-select" required>
+                                    <option value="Tuần 1">Tuần 1</option>
+                                    <option value="Tuần 2">Tuần 2</option>
+                                    <option value="Tuần 3">Tuần 3</option>
+                                    <option value="Tuần 4">Tuần 4</option>
+                                    <option value="Báo cáo cuối kỳ">Báo cáo cuối kỳ</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Link Báo Cáo / Drive / Github</label>
+                                <input type="url" id="reportLink" class="form-control" placeholder="https://docs.google.com/..." required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Nội dung tóm tắt công việc</label>
+                                <textarea id="reportSummary" rows="4" class="form-control" placeholder="Tóm tắt công việc đã làm trong tuần qua..."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 fw-semibold">Nộp Báo Cáo</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cột phải: Lịch sử ứng tuyển & Tìm kiếm vị trí thực tập nâng cao -->
+            <div class="col-lg-8">
+                <!-- Bảng danh sách công việc đã ứng tuyển -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white fw-bold text-success py-3">
+                        <i class="bi bi-clock-history"></i> Lịch Sử Ứng Tuyển Của Bạn
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Vị trí</th>
+                                        <th>Doanh nghiệp</th>
+                                        <th>Ngày nộp</th>
+                                        <th>CV Đính Kèm</th>
+                                        <th>Trạng thái</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="appliedJobsTable">
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted py-3">Chưa nộp hồ sơ vào vị trí nào.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DANH SÁCH CƠ HỘI THỰC TẬP & BỘ LỌC TÌM KIẾM NÂNG CAO -->
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white border-bottom py-3">
+                        <h6 class="fw-bold text-dark mb-2"><i class="bi bi-briefcase me-2"></i>Các Vị Trí Thực Tập Mới Nhất</h6>
+                        
+                        <!-- Thanh tìm kiếm nâng cao bằng văn bản -->
+                        <div class="row g-2 mt-1">
+                            <div class="col-md-4">
+                                <input type="text" id="jobSearchInput" class="form-control form-control-sm" placeholder="Gõ vị trí, công ty..." onkeypress="handleKeyPress(event)">
+                            </div>
+                            <div class="col-md-3">
+                                <input type="text" id="locationInput" class="form-control form-control-sm" placeholder="Địa điểm (TP.HCM...)" onkeypress="handleKeyPress(event)">
+                            </div>
+                            <div class="col-md-3">
+                                <input type="text" id="categoryInput" class="form-control form-control-sm" placeholder="Chuyên môn (ReactJS...)" onkeypress="handleKeyPress(event)">
+                            </div>
+                            <div class="col-md-2">
+                                <button class="btn btn-primary btn-sm w-100 fw-semibold" onclick="filterJobs()">
+                                    <i class="bi bi-search"></i> Tìm
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top">
+                            <small class="text-muted" id="searchResultCount">Đang tải việc làm...</small>
+                            <button class="btn btn-link btn-sm text-decoration-none p-0 text-secondary" onclick="resetFilters()">
+                                <i class="bi bi-arrow-counterclockwise"></i> Xóa từ khóa
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body" style="max-height: 420px; overflow-y: auto;">
+                        <div id="jobListCards" class="row g-3">
+                            <!-- Nạp danh sách tin tuyển dụng qua JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Xem Chi Tiết Công Việc -->
+    <div class="modal fade" id="jobDetailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title fw-bold" id="modalJobTitle">Chi tiết công việc</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-2">
+                        <strong>Doanh nghiệp:</strong> <span id="modalCompany" class="text-primary fw-semibold"></span>
+                    </div>
+                    <div class="mb-2">
+                        <strong>Địa điểm làm việc:</strong> <span id="modalLocation"></span>
+                    </div>
+                    <div class="mb-2">
+                        <strong>Chỉ tiêu:</strong> <span id="modalSlots" class="badge bg-secondary"></span>
+                    </div>
+                    <hr>
+                    <div class="mb-2">
+                        <strong>Mô tả công việc:</strong>
+                        <p id="modalDescription" class="text-muted mt-1 small" style="white-space: pre-line;"></p>
+                    </div>
+                    <div class="mb-2">
+                        <strong>Yêu cầu cơ bản:</strong>
+                        <p id="modalRequirements" class="text-muted mt-1 small" style="white-space: pre-line;"></p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL NỘP HỒ SƠ ỨNG TUYỂN KÈM UPLOAD CV PDF (MULTER) -->
+    <div class="modal fade" id="applyCvModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-file-earmark-pdf me-2"></i>Nộp Hồ Sơ Ứng Tuyển</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="applyJobId">
+                    <input type="hidden" id="applyJobTitle">
+                    <input type="hidden" id="applyCompany">
+
+                    <div class="alert alert-light border mb-3">
+                        <div class="small text-muted">Vị trí ứng tuyển:</div>
+                        <div class="fw-bold text-primary" id="displayApplyTitle">---</div>
+                        <div class="small text-dark mt-1"><i class="bi bi-building me-1"></i><span id="displayApplyCompany">---</span></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="cvFileInput" class="form-label fw-semibold">
+                            Đính kèm CV cá nhân <span class="text-danger">*</span>
+                        </label>
+                        <input type="file" class="form-control" id="cvFileInput" accept=".pdf,application/pdf" required>
+                        <div class="form-text text-muted">
+                            <i class="bi bi-info-circle me-1"></i>Chỉ hỗ trợ định dạng <strong>.pdf</strong> (Dung lượng tối đa 5MB).
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-success fw-bold" id="btnConfirmApply" onclick="submitApplicationWithCV()">
+                        <i class="bi bi-send-check me-1"></i>Xác Nhận Ứng Tuyển
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Script điều hướng & tương tác API -->
+    <script>
+        // 1. Kiểm tra xác thực (Chỉ cho phép role 'student')
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        if (!currentUser || currentUser.role !== 'student') {
+            alert('Bạn cần đăng nhập bằng tài khoản Sinh viên để truy cập trang này!');
+            window.location.href = '/login.html';
+        }
+
+        const studentDisplayName = currentUser.fullName || currentUser.username || 'Sinh viên';
+        const studentCodeVal = currentUser.studentCode || '';
+        let globalJobsList = [];
+        let applyModalInstance = null;
+
+        document.getElementById('txtStudentInfo').textContent = `Chào, ${studentDisplayName}`;
+        document.getElementById('studentNameDisplay').textContent = studentDisplayName;
+        document.getElementById('studentCodeDisplay').textContent = studentCodeVal || 'Chưa có MSSV';
+
+        document.getElementById('btnLogout').addEventListener('click', () => {
+            localStorage.removeItem('currentUser');
+            window.location.href = '/login.html';
+        });
+
+        // 2. Tải thông báo (Điểm số báo cáo & Trạng thái duyệt hồ sơ)
+        async function loadNotifications() {
+            const notiContainer = document.getElementById('notificationList');
+            notiContainer.innerHTML = '';
+            let hasNotification = false;
+
+            try {
+                const resReports = await fetch('/api/reports/all');
+                const reportsData = await resReports.json();
+                const myReports = (reportsData.data || []).filter(r => r.studentCode === studentCodeVal);
+
+                myReports.forEach(r => {
+                    if (r.score !== null && r.score !== undefined) {
+                        hasNotification = true;
+                        notiContainer.innerHTML += `
+                            <div class="alert alert-success d-flex align-items-center mb-2 py-2" role="alert">
+                                <i class="bi bi-check-circle-fill me-2 fs-5"></i>
+                                <div>
+                                    Giảng viên đã chấm điểm bài <strong>${r.week}</strong> của bạn: <span class="badge bg-danger fs-6">${r.score}/10</span>
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+
+                const resApps = await fetch(`/api/my-applications?studentCode=${encodeURIComponent(studentCodeVal)}`);
+                const appsData = await resApps.json();
+
+                (appsData.data || []).forEach(app => {
+                    if (app.status === 'Đã duyệt' || app.status === 'Chấp nhận') {
+                        hasNotification = true;
+                        notiContainer.innerHTML += `
+                            <div class="alert alert-primary d-flex align-items-center mb-2 py-2" role="alert">
+                                <i class="bi bi-building-check me-2 fs-5"></i>
+                                <div>
+                                    Chúc mừng! Doanh nghiệp <strong>${app.company}</strong> đã <span class="badge bg-success">Đã duyệt</span> hồ sơ vị trí <strong>${app.jobTitle}</strong> của bạn.
+                                </div>
+                            </div>
+                        `;
+                    } else if (app.status === 'Từ chối') {
+                        hasNotification = true;
+                        notiContainer.innerHTML += `
+                            <div class="alert alert-secondary d-flex align-items-center mb-2 py-2" role="alert">
+                                <i class="bi bi-info-circle me-2 fs-5"></i>
+                                <div>
+                                    Hồ sơ ứng tuyển vị trí <strong>${app.jobTitle}</strong> tại <strong>${app.company}</strong> đã bị từ chối.
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+
+                if (!hasNotification) {
+                    notiContainer.innerHTML = '<p class="text-muted small mb-0"><i class="bi bi-bell-slash me-1"></i>Hiện chưa có thông báo mới.</p>';
+                }
+            } catch (err) {
+                console.error("Lỗi khi tải thông báo:", err);
+                notiContainer.innerHTML = '<p class="text-danger small mb-0">Không thể tải thông báo lúc này.</p>';
+            }
+        }
+
+        // 3. Tải danh sách công việc đang tuyển từ máy chủ
+        async function loadJobs() {
+            try {
+                const res = await fetch('/api/jobs');
+                const data = await res.json();
+                globalJobsList = data.data || [];
+                filterJobs();
+            } catch (err) {
+                console.error("Lỗi khi tải việc:", err);
+                document.getElementById('searchResultCount').textContent = "Lỗi nạp danh sách.";
+            }
+        }
+
+        // 4. Thuật toán tìm kiếm nâng cao đa tiêu chí bằng gõ văn bản
+        function filterJobs() {
+            const keyword = document.getElementById('jobSearchInput').value.toLowerCase().trim();
+            const locationKey = document.getElementById('locationInput').value.toLowerCase().trim();
+            const categoryKey = document.getElementById('categoryInput').value.toLowerCase().trim();
+
+            const filtered = globalJobsList.filter(job => {
+                const title = (job.title || '').toLowerCase();
+                const company = (job.company || '').toLowerCase();
+                const location = (job.location || '').toLowerCase();
+                const description = (job.description || '').toLowerCase();
+                const requirements = (job.requirements || '').toLowerCase();
+
+                const matchesKeyword = keyword === '' || title.includes(keyword) || company.includes(keyword);
+                const matchesLocation = locationKey === '' || location.includes(locationKey);
+                const matchesCategory = categoryKey === '' || title.includes(categoryKey) || description.includes(categoryKey) || requirements.includes(categoryKey);
+
+                return matchesKeyword && matchesLocation && matchesCategory;
+            });
+
+            document.getElementById('searchResultCount').textContent = `Tìm thấy ${filtered.length} / ${globalJobsList.length} vị trí phù hợp`;
+            renderJobs(filtered);
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                filterJobs();
+            }
+        }
+
+        function resetFilters() {
+            document.getElementById('jobSearchInput').value = '';
+            document.getElementById('locationInput').value = '';
+            document.getElementById('categoryInput').value = '';
+            filterJobs();
+        }
+
+        // 5. Hàm render hiển thị danh sách thẻ việc làm (Gọi openApplyModal thay vì confirm)
+        function renderJobs(jobsToRender) {
+            const container = document.getElementById('jobListCards');
+            container.innerHTML = '';
+
+            if (jobsToRender.length === 0) {
+                container.innerHTML = '<div class="col-12 text-muted text-center py-4">Không tìm thấy vị trí tuyển dụng phù hợp với từ khóa.</div>';
+                return;
+            }
+
+            jobsToRender.forEach(job => {
+                const targetId = job._id || job.id;
+                const safeTitle = (job.title || '').replace(/'/g, "\\'");
+                const safeCompany = (job.company || '').replace(/'/g, "\\'");
+
+                container.innerHTML += `
+                    <div class="col-md-6">
+                        <div class="card border p-3 h-100 shadow-sm">
+                            <h6 class="text-primary fw-bold mb-1" style="cursor: pointer;" onclick="viewJobDetail('${targetId}')" title="Nhấp để xem chi tiết">
+                                <i class="bi bi-info-circle me-1"></i>${job.title}
+                            </h6>
+                            <p class="mb-1 text-muted small"><i class="bi bi-building"></i> ${job.company}</p>
+                            <p class="mb-1 text-muted small"><i class="bi bi-geo-alt"></i> ${job.location || 'Toàn quốc'}</p>
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                <span class="badge bg-light text-dark border">Chỉ tiêu: ${job.slots || 1}</span>
+                                <button class="btn btn-sm btn-success fw-bold" onclick="openApplyModal('${targetId}', '${safeTitle}', '${safeCompany}')">
+                                    <i class="bi bi-file-earmark-plus me-1"></i>Ứng tuyển
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // 6. Hàm xem chi tiết khi bấm vào tên công việc
+        function viewJobDetail(jobId) {
+            const job = globalJobsList.find(j => String(j._id || j.id) === String(jobId));
+            
+            if (!job) {
+                alert("Không tìm thấy thông tin chi tiết của vị trí này!");
+                return;
+            }
+
+            document.getElementById('modalJobTitle').textContent = job.title || 'Vị trí thực tập';
+            document.getElementById('modalCompany').textContent = job.company || 'Doanh nghiệp';
+            document.getElementById('modalLocation').textContent = job.location || 'Toàn quốc';
+            document.getElementById('modalSlots').textContent = `${job.slots || 1} bạn`;
+
+            document.getElementById('modalDescription').textContent = (job.description && job.description.trim() !== "") 
+                ? job.description 
+                : "Doanh nghiệp chưa cập nhật mô tả công việc cụ thể.";
+
+            document.getElementById('modalRequirements').textContent = (job.requirements && job.requirements.trim() !== "") 
+                ? job.requirements 
+                : "Doanh nghiệp chưa cập nhật yêu cầu cụ thể.";
+
+            const detailModal = new bootstrap.Modal(document.getElementById('jobDetailModal'));
+            detailModal.show();
+        }
+
+        // 7. Tải danh sách các việc sinh viên này đã ứng tuyển (kèm link xem CV PDF)
+        async function loadMyApplications() {
+            try {
+                if (!studentCodeVal) return;
+                const res = await fetch(`/api/my-applications?studentCode=${encodeURIComponent(studentCodeVal)}`);
+                const data = await res.json();
+                const tbody = document.getElementById('appliedJobsTable');
+
+                if (data.data && data.data.length > 0) {
+                    tbody.innerHTML = '';
+                    data.data.forEach(app => {
+                        let badgeClass = 'bg-warning text-dark';
+                        if (app.status === 'Chấp nhận' || app.status === 'Đã duyệt') badgeClass = 'bg-success';
+                        if (app.status === 'Từ chối') badgeClass = 'bg-danger';
+
+                        const cvHtml = app.cvUrl 
+                            ? `<a href="${app.cvUrl}" target="_blank" class="btn btn-outline-danger btn-sm py-0 px-2"><i class="bi bi-file-earmark-pdf me-1"></i>Xem CV</a>`
+                            : `<span class="text-muted small">Không có</span>`;
+
+                        tbody.innerHTML += `
+                            <tr>
+                                <td class="fw-semibold text-primary" style="cursor: pointer;" onclick="viewJobDetail('${app.jobId}')" title="Nhấp để xem chi tiết">
+                                    ${app.jobTitle || 'Thực tập sinh'}
+                                </td>
+                                <td>${app.company || 'Doanh nghiệp'}</td>
+                                <td>${app.appliedAt || 'Mới nộp'}</td>
+                                <td>${cvHtml}</td>
+                                <td><span class="badge ${badgeClass}">${app.status || 'Chờ duyệt'}</span></td>
+                            </tr>
+                        `;
+                    });
+                } else {
+                    tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-3">Chưa nộp hồ sơ vào vị trí nào.</td></tr>`;
+                }
+            } catch (err) {
+                console.error("Lỗi khi tải danh sách ứng tuyển:", err);
+            }
+        }
+
+        // 8. Mở Modal chọn CV PDF trước khi nộp đơn
+        function openApplyModal(jobId, jobTitle, company) {
+            if (!studentCodeVal) {
+                alert('Tài khoản của bạn thiếu Mã số sinh viên (MSSV)! Vui lòng đăng xuất và đăng nhập lại đúng tài khoản Sinh viên.');
+                return;
+            }
+
+            document.getElementById('applyJobId').value = String(jobId);
+            document.getElementById('applyJobTitle').value = jobTitle;
+            document.getElementById('applyCompany').value = company;
+
+            document.getElementById('displayApplyTitle').textContent = jobTitle;
+            document.getElementById('displayApplyCompany').textContent = company;
+            document.getElementById('cvFileInput').value = '';
+
+            applyModalInstance = new bootstrap.Modal(document.getElementById('applyCvModal'));
+            applyModalInstance.show();
+        }
+
+        // Gửi FormData kèm file CV PDF lên API POST /api/apply
+        async function submitApplicationWithCV() {
+            const fileInput = document.getElementById('cvFileInput');
+            if (!fileInput.files || fileInput.files.length === 0) {
+                alert('Vui lòng chọn file CV định dạng PDF để đính kèm!');
+                return;
+            }
+
+            const selectedFile = fileInput.files[0];
+            if (selectedFile.type !== 'application/pdf') {
+                alert('Chỉ chấp nhận định dạng file PDF (.pdf)!');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('jobId', document.getElementById('applyJobId').value);
+            formData.append('studentName', studentDisplayName);
+            formData.append('studentCode', studentCodeVal);
+            formData.append('jobTitle', document.getElementById('applyJobTitle').value);
+            formData.append('company', document.getElementById('applyCompany').value);
+            formData.append('cvFile', selectedFile);
+
+            const btnConfirm = document.getElementById('btnConfirmApply');
+            btnConfirm.disabled = true;
+            btnConfirm.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Đang tải lên...';
+
+            try {
+                const res = await fetch('/api/apply', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await res.json();
+                if (result.success) {
+                    alert('Nộp hồ sơ và CV thành công!');
+                    if (applyModalInstance) applyModalInstance.hide();
+                    loadMyApplications();
+                    loadNotifications();
+                } else {
+                    alert(result.message || 'Lỗi khi ứng tuyển!');
+                }
+            } catch (err) {
+                console.error("Lỗi kết nối API apply:", err);
+                alert("Không thể kết nối đến máy chủ!");
+            } finally {
+                btnConfirm.disabled = false;
+                btnConfirm.innerHTML = '<i class="bi bi-send-check me-1"></i>Xác Nhận Ứng Tuyển';
+            }
+        }
+
+        // 9. Nộp báo cáo thực tập
+        document.getElementById('formSubmitReport').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const reportData = {
+                studentCode: studentCodeVal,
+                studentName: studentDisplayName,
+                week: document.getElementById('reportWeek').value,
+                link: document.getElementById('reportLink').value,
+                summary: document.getElementById('reportSummary').value
+            };
+
+            try {
+                const res = await fetch('/api/reports', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(reportData)
+                });
+
+                const result = await res.json();
+                if (result.success) {
+                    alert('Báo cáo thực tập đã được nộp thành công!');
+                    document.getElementById('formSubmitReport').reset();
+                    loadNotifications();
+                } else {
+                    alert(result.message || 'Lỗi khi nộp báo cáo!');
+                }
+            } catch (err) {
+                console.error("Lỗi gửi báo cáo:", err);
+                alert("Lỗi kết nối máy chủ!");
+            }
+        });
+
+        // Khởi động nạp dữ liệu
+        loadNotifications();
+        loadJobs();
+        loadMyApplications();
+    </script>
+</body>
+</html>

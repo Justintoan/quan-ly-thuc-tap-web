@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Nhập - Hệ Thống Quản Lý Thực Tập</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f4f6f9;
+        }
+        .login-card {
+            max-width: 450px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+    </style>
+</head>
+<body class="d-flex align-items-center justify-content-center min-vh-100">
+
+    <div class="card login-card w-100 p-4 border-0 bg-white">
+        <div class="text-center mb-4">
+            <h3 class="fw-bold text-primary">Cổng Thông Tin Thực Tập</h3>
+            <p class="text-muted">Đăng nhập tài khoản hệ thống</p>
+        </div>
+
+        <!-- Thông báo lỗi nếu có -->
+        <div id="alertBox" class="alert alert-danger d-none" role="alert"></div>
+
+        <form id="formLogin">
+            <!-- Chọn vai trò đăng nhập -->
+            <div class="mb-3">
+                <label for="role" class="form-label fw-semibold">Bạn là:</label>
+                <select id="role" class="form-select" required>
+                    <option value="student">Sinh viên</option>
+                    <option value="company">Doanh nghiệp</option>
+                    <option value="admin">Giảng viên / Ban Quản trị</option>
+                </select>
+            </div>
+
+            <!-- Tên tài khoản / Email -->
+            <div class="mb-3">
+                <label for="username" class="form-label fw-semibold">Tài khoản / Email</label>
+                <input type="text" class="form-control" id="username" placeholder="Nhập tên đăng nhập hoặc email" required>
+            </div>
+
+            <!-- Mật khẩu -->
+            <div class="mb-3">
+                <label for="password" class="form-label fw-semibold">Mật khẩu</label>
+                <input type="password" class="form-control" id="password" placeholder="Nhập mật khẩu" required>
+            </div>
+
+            <!-- Nút đăng nhập -->
+            <button type="submit" class="btn btn-primary w-100 py-2 fw-bold mt-2">Đăng Nhập</button>
+        </form>
+
+        <div class="text-center mt-3">
+            <small class="text-muted">Chưa có tài khoản? <a href="/register.html" class="text-decoration-none">Đăng ký ngay</a></small>
+            <br>
+            <small><a href="/index.html" class="text-decoration-none text-secondary">← Quay về Trang chủ</a></small>
+        </div>
+    </div>
+
+    <!-- Script xử lý đăng nhập & điều hướng -->
+    <script>
+        document.getElementById('formLogin').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const role = document.getElementById('role').value;
+            const alertBox = document.getElementById('alertBox');
+
+            // Ẩn thông báo lỗi cũ
+            alertBox.classList.add('d-none');
+
+            try {
+                // Gọi API đăng nhập ở backend
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password, role })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Lưu thông tin người dùng vào LocalStorage của trình duyệt
+                    localStorage.setItem('currentUser', JSON.stringify(result.user));
+
+                    // Tự động điều hướng theo từng vai trò (role)
+                    if (result.user.role === 'student') {
+                        window.location.href = '/student-dashboard.html';
+                    } else if (result.user.role === 'company') {
+                        window.location.href = '/company-dashboard.html';
+                    } else if (result.user.role === 'admin') {
+                        window.location.href = '/teacher-dashboard.html';
+                    }
+                } else {
+                    alertBox.textContent = result.message || 'Đăng nhập không thành công!';
+                    alertBox.classList.remove('d-none');
+                }
+            } catch (error) {
+                console.error(error);
+                alertBox.textContent = 'Không thể kết nối đến máy chủ. Vui lòng kiểm tra lại backend!';
+                alertBox.classList.remove('d-none');
+            }
+        });
+    </script>
+</body>
+</html>

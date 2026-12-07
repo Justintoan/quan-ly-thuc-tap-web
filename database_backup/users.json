@@ -1,0 +1,102 @@
+[{
+  "_id": {
+    "$oid": "6ab5db51da52d5877745da3f"
+  },
+  "role": "student",
+  "fullName": "Huỳnh Đình Toàn",
+  "studentCode": "2474801030066",
+  "email": "huynhdinhtoan0101@gmail.com",
+  "password": "Toan123",
+  "createdAt": {
+    "$date": "2026-09-25T02:24:17.292Z"
+  },
+  "updatedAt": {
+    "$date": "2026-09-25T02:24:17.292Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ab5dd834b9077de1225de73"
+  },
+  "role": "company",
+  "fullName": "FPT Software",
+  "studentCode": null,
+  "email": "FPT@gmail.com",
+  "password": "VaNtRanh7832",
+  "createdAt": {
+    "$date": "2026-09-25T02:33:39.410Z"
+  },
+  "updatedAt": {
+    "$date": "2026-09-25T02:33:39.410Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ab87c991fd1e3c32709066c"
+  },
+  "role": "admin",
+  "fullName": "Nguyễn Văn Tuấn",
+  "studentCode": null,
+  "email": "NguyenVanTuan@gmail.com",
+  "password": "TraNhHOa9245\\[/]",
+  "createdAt": {
+    "$date": "2026-09-27T02:16:57.255Z"
+  },
+  "updatedAt": {
+    "$date": "2026-09-27T02:16:57.255Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6abccd15bf3c0e180446289d"
+  },
+  "role": "student",
+  "fullName": "Lê Thị Ngọc Ánh",
+  "studentCode": "2414801030099",
+  "email": "ngocanh2026@gmail.com",
+  "password": "Password12",
+  "createdAt": {
+    "$date": "2026-09-30T08:49:25.497Z"
+  },
+  "updatedAt": {
+    "$date": "2026-09-30T08:49:25.497Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6abccd7dbf3c0e180446289e"
+  },
+  "role": "company",
+  "fullName": "VNG Corporation",
+  "studentCode": null,
+  "email": "hr@vng.com.vn",
+  "password": "Password123",
+  "createdAt": {
+    "$date": "2026-09-30T08:51:09.338Z"
+  },
+  "updatedAt": {
+    "$date": "2026-09-30T08:51:09.338Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6abccdc2bf3c0e180446289f"
+  },
+  "role": "admin",
+  "fullName": "Trần Thị Mai Hoa",
+  "studentCode": null,
+  "email": "maihoa.teacher@gmail.com",
+  "password": "Password123",
+  "createdAt": {
+    "$date": "2026-09-30T08:52:18.700Z"
+  },
+  "updatedAt": {
+    "$date": "2026-09-30T08:52:18.700Z"
+  },
+  "__v": 0
+}]

@@ -1,0 +1,90 @@
+[{
+  "_id": {
+    "$oid": "6ab8de7fd6d611bf9ca1eaa8"
+  },
+  "company": "FPT Software",
+  "title": "Thực tập sinh Kiểm thử phần mềm (QA/QC Intern)",
+  "location": "Quận Hải Châu, Đà Nẵng",
+  "slots": 2,
+  "description": "- Đọc hiểu tài liệu yêu cầu nghiệp vụ và viết Test Case kiểm thử chức năng.\n- Thực hiện kiểm thử thủ công (Manual Testing) trên website hệ thống.\n- Ghi nhận, báo cáo và theo dõi tiến độ sửa lỗi (Bug tracking) cùng đội lập trình.",
+  "requirements": "- Cẩn thận, tỉ mỉ, có tư duy logic tốt và khả năng bao quát tình huống.\n- Nắm vững kiến thức cơ bản về vòng đời phát triển phần mềm (SDLC) và quy trình kiểm thử.\n- Có tinh thần trách nhiệm và kỹ năng giao tiếp tốt.",
+  "createdAt": {
+    "$date": "2026-09-27T09:14:39.096Z"
+  },
+  "updatedAt": {
+    "$date": "2026-09-27T09:14:39.096Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6ab8dedbd6d611bf9ca1eaa9"
+  },
+  "company": "FPT Software",
+  "title": "Thực tập sinh Node.js",
+  "location": "Quận Bình Thạnh, TP. Hồ Chí Minh",
+  "slots": 4,
+  "description": "- Tham gia thiết kế và xây dựng các API RESTful phục vụ hệ sinh thái web.\n- Tối ưu truy vấn dữ liệu với cơ sở dữ liệu MongoDB và Redis.\n- Phối hợp với nhóm Frontend và QA để kiểm thử, triển khai tính năng mới.",
+  "requirements": "- Nắm vững kiến thức nền tảng JavaScript ES6+, tư duy lập trình hướng đối tượng.\n- Có hiểu biết cơ bản về Express.js, cấu trúc Client-Server, HTTP Methods.\n- Tinh thần chủ động, ham học hỏi, ưu tiên sinh viên năm 3 hoặc năm cuối ngành CNTT.",
+  "createdAt": {
+    "$date": "2026-09-27T09:16:11.608Z"
+  },
+  "updatedAt": {
+    "$date": "2026-09-27T09:16:11.608Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6abcced4bf3c0e18044628a0"
+  },
+  "company": "VNG Corporation",
+  "title": "Thực tập sinh Golang / Game Backend",
+  "location": "ZaloPay - Quận 7, TP. Hồ Chí Minh",
+  "slots": 3,
+  "description": "- Tham gia phát triển hệ thống backend xử lý dữ liệu lớn.\n- Viết API và tối ưu cơ sở dữ liệu.",
+  "requirements": "- Nắm vững kiến thức cấu trúc dữ liệu và giải thuật.\n- Biết cơ bản về Golang, C++ hoặc Node.js.",
+  "createdAt": {
+    "$date": "2026-09-30T08:56:52.081Z"
+  },
+  "updatedAt": {
+    "$date": "2026-09-30T08:56:52.081Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6abccef5bf3c0e18044628a1"
+  },
+  "company": "VNG Corporation",
+  "title": "Thực tập sinh Thiết kế UI/UX",
+  "location": "VNG Campus, TP. Hồ Chí Minh",
+  "slots": 2,
+  "description": "- Thiết kế wireframe, prototype cho các sản phẩm web và app.\n- Phối hợp cùng team Frontend để hiện thực hóa giao diện.",
+  "requirements": "- Sử dụng thành thạo Figma.\n- Có tư duy thẩm mỹ và hiểu biết cơ bản về trải nghiệm người dùng.",
+  "createdAt": {
+    "$date": "2026-09-30T08:57:25.195Z"
+  },
+  "updatedAt": {
+    "$date": "2026-09-30T08:57:25.195Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6b0d269695a1e209fcfc5b14"
+  },
+  "company": "FPT Software",
+  "title": "Thực tập sinh Frontend (ReactJS)",
+  "location": "Quận Cầu Giấy, Hà Nội",
+  "slots": 3,
+  "description": "- Phát triển giao diện người dùng (UI) bằng ReactJS, HTML5, CSS3 và Bootstrap 5.\n- Kết nối và xử lý dữ liệu từ các RESTful API của đội ngũ Backend.\n- Tối ưu trải nghiệm người dùng và tính tương thích đa thiết bị (Responsive).",
+  "requirements": "- Nắm vững nền tảng JavaScript (ES6+) và có kiến thức cơ bản về ReactJS (Hooks, Props/State).\n- Hiểu cách giao tiếp Client-Server thông qua HTTP/JSON.\n- Chủ động học hỏi, có khả năng đọc hiểu tài liệu kỹ thuật tiếng Anh.",
+  "createdAt": {
+    "$date": "2026-11-30T07:32:38.636Z"
+  },
+  "updatedAt": {
+    "$date": "2026-11-30T07:32:38.636Z"
+  },
+  "__v": 0
+}]

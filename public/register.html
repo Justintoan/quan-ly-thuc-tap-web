@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Ký Tài Khoản - Cổng Thực Tập</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f4f6f9;
+        }
+        .register-card {
+            max-width: 520px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+    </style>
+</head>
+<body class="d-flex align-items-center justify-content-center min-vh-100 py-4">
+
+    <div class="card register-card w-100 p-4 border-0 bg-white">
+        <div class="text-center mb-4">
+            <h3 class="fw-bold text-primary">Tạo Tài Khoản Mới</h3>
+            <p class="text-muted">Đăng ký tham gia hệ thống kết nối thực tập</p>
+        </div>
+
+        <!-- Khung hiển thị thông báo -->
+        <div id="alertBox" class="alert d-none" role="alert"></div>
+
+        <form id="formRegister">
+            <!-- Chọn vai trò -->
+            <div class="mb-3">
+                <label for="role" class="form-label fw-semibold">Đối tượng đăng ký:</label>
+                <select id="role" class="form-select" required>
+                    <option value="student">Sinh viên tìm thực tập</option>
+                    <option value="company">Doanh nghiệp tuyển dụng</option>
+                    <option value="admin">Giảng viên / Ban Quản trị</option>
+                </select>
+            </div>
+
+            <!-- Họ tên hoặc Tên công ty -->
+            <div class="mb-3">
+                <label id="labelFullName" for="fullName" class="form-label fw-semibold">Họ và tên</label>
+                <input type="text" class="form-control" id="fullName" placeholder="Nhập họ và tên sinh viên" required>
+            </div>
+
+            <!-- Trường riêng cho Sinh viên: Mã số sinh viên -->
+            <div class="mb-3" id="studentCodeGroup">
+                <label for="studentCode" class="form-label fw-semibold">Mã số sinh viên (MSSV)</label>
+                <input type="text" class="form-control" id="studentCode" placeholder="VD: 217480201...">
+            </div>
+
+            <!-- Email liên hệ -->
+            <div class="mb-3">
+                <label for="email" class="form-label fw-semibold">Địa chỉ Email</label>
+                <input type="email" class="form-control" id="email" placeholder="name@example.com" required>
+            </div>
+
+            <!-- Mật khẩu -->
+            <div class="mb-3">
+                <label for="password" class="form-label fw-semibold">Mật khẩu</label>
+                <input type="password" class="form-control" id="password" placeholder="Tối thiểu 6 ký tự" minlength="6" required>
+            </div>
+
+            <!-- Xác nhận mật khẩu -->
+            <div class="mb-3">
+                <label for="confirmPassword" class="form-label fw-semibold">Nhập lại mật khẩu</label>
+                <input type="password" class="form-control" id="confirmPassword" placeholder="Nhập lại mật khẩu vừa đặt" minlength="6" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2 fw-bold mt-2">Đăng Ký Tài Khoản</button>
+        </form>
+
+        <div class="text-center mt-3">
+            <small class="text-muted">Đã có tài khoản? <a href="/login.html" class="text-decoration-none fw-bold">Đăng nhập</a></small>
+            <br>
+            <small><a href="/index.html" class="text-decoration-none text-secondary">← Quay về Trang chủ</a></small>
+        </div>
+    </div>
+
+    <!-- Script xử lý giao diện động & gọi API -->
+    <script>
+        const roleSelect = document.getElementById('role');
+        const labelFullName = document.getElementById('labelFullName');
+        const studentCodeGroup = document.getElementById('studentCodeGroup');
+        const studentCodeInput = document.getElementById('studentCode');
+        const alertBox = document.getElementById('alertBox');
+
+        // Tự động thay đổi giao diện theo vai trò được chọn
+        roleSelect.addEventListener('change', () => {
+            const role = roleSelect.value;
+
+            if (role === 'student') {
+                 // Vai trò Sinh viên: Cần Họ tên sinh viên + MSSV (bắt buộc)
+                 labelFullName.textContent = 'Họ và tên';
+                 document.getElementById('fullName').placeholder = 'Nhập họ và tên sinh viên';
+                 studentCodeGroup.classList.remove('d-none');
+                 studentCodeInput.setAttribute('required', 'true');
+            } else if (role === 'company') {
+                 // Vai trò Doanh nghiệp: Tên Doanh nghiệp + Ẩn MSSV
+                 labelFullName.textContent = 'Tên Doanh Nghiệp';
+                 document.getElementById('fullName').placeholder = 'VD: FPT Software, Viettel...';
+                 studentCodeGroup.classList.add('d-none');
+                 studentCodeInput.removeAttribute('required');
+                 studentCodeInput.value = ''; // Xóa dữ liệu cũ nếu có
+            } else if (role === 'admin') {
+                 // Vai trò Giảng viên / Admin: Tên Giảng viên + Ẩn MSSV
+                 labelFullName.textContent = 'Họ và tên Giảng viên';
+                 document.getElementById('fullName').placeholder = 'VD: ThS. Nguyễn Văn A...';
+                 studentCodeGroup.classList.add('d-none');
+                 studentCodeInput.removeAttribute('required');
+                 studentCodeInput.value = ''; // Xóa dữ liệu cũ nếu có
+            }
+      });
+
+        // Xử lý nộp form đăng ký
+        document.getElementById('formRegister').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const role = roleSelect.value;
+            const fullName = document.getElementById('fullName').value.trim();
+            const studentCode = studentCodeInput.value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            // Kiểm tra mật khẩu xác nhận
+            if (password !== confirmPassword) {
+                alertBox.className = 'alert alert-danger';
+                alertBox.textContent = 'Mật khẩu xác nhận không khớp!';
+                alertBox.classList.remove('d-none');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ role, fullName, studentCode, email, password })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alertBox.className = 'alert alert-success';
+                    alertBox.textContent = 'Đăng ký thành công! Đang chuyển hướng sang trang đăng nhập...';
+                    alertBox.classList.remove('d-none');
+                    
+                    // Tự động chuyển qua trang đăng nhập sau 1.5 giây
+                    setTimeout(() => {
+                        window.location.href = '/login.html';
+                    }, 1500);
+                } else {
+                    alertBox.className = 'alert alert-danger';
+                    alertBox.textContent = result.message || 'Đăng ký thất bại!';
+                    alertBox.classList.remove('d-none');
+                }
+            } catch (err) {
+                console.error(err);
+                alertBox.className = 'alert alert-danger';
+                alertBox.textContent = 'Lỗi kết nối đến máy chủ. Vui lòng kiểm tra server.js!';
+                alertBox.classList.remove('d-none');
+            }
+        });
+    </script>
+</body>
+</html>
