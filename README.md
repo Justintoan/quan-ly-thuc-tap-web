@@ -2,7 +2,7 @@
 
 - **Sinh viên thực hiện:** Huỳnh Đình Toàn – MSSV: 2474801030066
 - **Môn học:** Đồ án Lập trình Ứng dụng 2
-- **Công nghệ sử dụng:** Node.js, Express.js, MongoDB (Mongoose), Bootstrap 5, Multer.
+- **Công nghệ sử dụng:** Node.js, Express.js, MongoDB (Mongoose), Multer, HTML5/CSS3/JavaScript.
 
 ## 1. Yêu cầu môi trường
 - **Node.js:** Phiên bản v18 trở lên.
